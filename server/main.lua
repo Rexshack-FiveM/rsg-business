@@ -25,7 +25,7 @@ function Biz.notify(src, key, kind, ...) core:Notify(src, { description = L(key,
 
 function Biz.log(switch, event, src, title, level, key, fields)
     if not switch then return end
-    local list = { { name = 'Business', value = Config.Businesses[key].label } }
+    local list = { { name = 'Business', value = Config.Businesses[key] and Config.Businesses[key].label or key } }
     for _, f in ipairs(fields or {}) do list[#list + 1] = f end
     core:Log('business', event, { src = src, title = title, level = level or 'info', fields = list })
 end
@@ -109,7 +109,7 @@ Callback.register('map', function(src) return Biz.ready and mapFor(src) or false
 
 ---------------------------------------------------------------- the panel
 local function near(src, key)
-    local ped, s = GetPlayerPed(src), Config.Businesses[key].sign
+    local ped, s = GetPlayerPed(src), Config.Businesses[key].npc
     return ped and ped ~= 0 and #(GetEntityCoords(ped) - vector3(s.x, s.y, s.z + 1.0)) <= Config.Distance + 3.0
 end
 
@@ -380,6 +380,28 @@ local function minutes()
     end
 end
 
+---------------------------------------------------------------- businesses taken out of the config
+-- Their owner cannot reach them any more, so they get the price paid and the safe back.
+local function refundRemoved(src)
+    if not Config.RefundRemoved then return end
+    local cid = core:GetCitizenId(src)
+    if not cid then return end
+    for _, r in ipairs(MySQL.query.await('SELECT * FROM rsg_business WHERE owner = ?', { cid }) or {}) do
+        -- The row goes first, so it is paid once.
+        if not Config.Businesses[r.business] and MySQL.update.await('DELETE FROM rsg_business WHERE business = ? AND owner = ?', { r.business, cid }) == 1 then
+            local amount = math.floor(r.price + r.safe)
+            if core:GetCitizenId(src) == cid and core:AddMoney(src, 'bank', amount, 'refund:business') then
+                MySQL.update('DELETE FROM rsg_business_staff WHERE business = ?', { r.business })
+                MySQL.update('DELETE FROM rsg_business_log WHERE business = ?', { r.business })
+                Biz.notify(src, 'removed_refund', 'info', amount)
+                Biz.log(Config.LogOwner, 'released', src, 'Removed business refunded', 'warn', r.business, { { name = 'Returned', value = '$' .. amount } })
+            else -- they left meanwhile: next time
+                MySQL.update.await('INSERT IGNORE INTO rsg_business (business, owner, owner_name, price, safe) VALUES (?, ?, ?, ?, ?)', { r.business, cid, r.owner_name, r.price, r.safe })
+            end
+        end
+    end
+end
+
 ---------------------------------------------------------------- staff command, cleanup and start
 RegisterCommand(Config.ReleaseCommand, function(src, args)
     if src ~= 0 and not IsPlayerAceAllowed(src, Config.Ace) then return Biz.notify(src, 'err_access', 'error') end
@@ -401,13 +423,19 @@ RegisterCommand(Config.ReleaseCommand, function(src, args)
     if src == 0 then print(key .. ' is for sale again.') else Biz.notify(src, 'released', 'success') end
 end, false)
 
-AddEventHandler('rsg-core:server:playerLoaded', function(src) if Biz.ready then Biz.sync(src) Biz.troubleSync(src) end end)
+AddEventHandler('rsg-core:server:playerLoaded', function(src)
+    if not Biz.ready then return end
+    Biz.sync(src)
+    Biz.troubleSync(src)
+    CreateThread(function() refundRemoved(src) end)
+end)
 AddEventHandler('rsg-core:server:characterDeleted', function(cid)
     for key, b in pairs(Config.Businesses) do
         b = bars[key]
         if b and b.owner == cid then release(key) elseif b then b.staff[cid] = nil end
     end
     MySQL.update('DELETE FROM rsg_business_staff WHERE citizenid = ?', { cid })
+    MySQL.update('DELETE FROM rsg_business WHERE owner = ?', { cid }) -- also one that is no longer in the config
 end)
 AddEventHandler('playerDropped', function() stamps[source] = nil end)
 AddEventHandler('rsg-core:server:playerUnloaded', function(src) stamps[src] = nil end)
@@ -431,5 +459,6 @@ CreateThread(function()
     end
     Biz.ready = true
     Biz.sync()
+    for _, id in ipairs(GetPlayers()) do CreateThread(function() refundRemoved(tonumber(id)) end) end
     minutes()
 end)

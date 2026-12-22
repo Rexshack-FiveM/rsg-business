@@ -127,5 +127,6 @@
   "not_yours": "This business is not for sale.",
   "cancel": "Cancel",
   "confirm": "Confirm",
-  "close": "Close"
+  "close": "Close",
+  "removed_refund": "Your business was closed for good. You got $%s back."
 }

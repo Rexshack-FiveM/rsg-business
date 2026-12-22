@@ -127,5 +127,6 @@
   "not_yours": "Deze zaak is niet te koop.",
   "cancel": "Annuleren",
   "confirm": "Bevestigen",
-  "close": "Sluiten"
+  "close": "Sluiten",
+  "removed_refund": "Je zaak is voorgoed gesloten. Je kreeg $%s terug."
 }

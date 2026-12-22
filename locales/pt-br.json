@@ -127,5 +127,6 @@
   "not_yours": "Este negócio não está à venda.",
   "cancel": "Cancelar",
   "confirm": "Confirmar",
-  "close": "Fechar"
+  "close": "Fechar",
+  "removed_refund": "Seu negócio foi fechado de vez. Você recebeu $%s de volta."
 }

@@ -127,5 +127,6 @@
   "not_yours": "Ce commerce n'est pas à vendre.",
   "cancel": "Annuler",
   "confirm": "Confirmer",
-  "close": "Fermer"
+  "close": "Fermer",
+  "removed_refund": "Votre commerce a fermé définitivement. Vous avez récupéré $%s."
 }

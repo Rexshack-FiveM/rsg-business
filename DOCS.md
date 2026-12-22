@@ -8,10 +8,14 @@ Player owned bars. The server owns every number (stock, safe, prices, popularity
 ## Requirements
 rsg-core and oxmysql. Discord channel `business` is in rsg-core 2.11.6. Optional: rsg-target (without it a marker and the E key are used), rsg-economy, rsg-reputation, rsg-fuel, rsg-anticheat.
 
+## The bartender
+The bartender stands inside Tequi-la-la, behind the bar. Target them within `Config.Distance` (3 m) to open the panel, for everybody: buyers, owners and staff. Without rsg-target a marker and the E key work at the same spot. The NPC is made by each player's own game within `Config.Npc.Range`, cannot be hurt and is not networked. `Config.Npc = false` leaves only an invisible target spot. The server checks the distance to `npc`, so moving the NPC moves the panel.
+
 ## Buying and selling
 - Price: `price` in `shared/locations.lua` through rsg-economy's `shop` category (multiplier and sales tax), from the bank.
 - One character owns at most `Config.MaxPerPlayer` (1) businesses, and a business has one owner.
 - Selling gives back `Config.SellBack` (50%) of the price paid plus the money in the safe. Stock, upgrades, staff and history are gone. Upgrades are not refunded.
+- A business taken out of `shared/locations.lua` is refunded to its owner at the next login: the price paid plus the safe, into the bank (`Config.RefundRemoved`). Upgrades are not refunded.
 - Deleting a character puts its business up for sale without paying anything.
 
 ## Trading
@@ -65,7 +69,7 @@ Ledger reasons: `shop:business` (bought), `service:business_upgrade`, `business:
 Needs rsg-reputation (optional). Track `business`, reason `job_bar`: 3 per supply run, 1 extra when careful, 2 for stopping a robbery or attack. Set `Config.Reputation` to `false` for none.
 
 ## Adding a business
-Add an entry to `Config.Businesses` in `shared/locations.lua` with `label`, `price`, `unit`, `sign`, `drop`, `pickups` (numbers from `Config.Pickups`), `gang` and at least five `attack` spots. Do not rename the key of a business that has an owner. The texts speak of a bar.
+Add an entry to `Config.Businesses` in `shared/locations.lua` with `label`, `price`, `unit`, `npc`, `ped`, `sign`, `drop`, `pickups` (numbers from `Config.Pickups`), `gang` and at least five `attack` spots. Do not rename the key of a business that has an owner. The texts speak of a bar.
 
 ## Commands
 | Command | Who | What |
@@ -74,7 +78,7 @@ Add an entry to `Config.Businesses` in `shared/locations.lua` with `label`, `pri
 | `/businessrelease <business>` | `rsg.admin` or console | For sale again, without paying the owner. Without a name it lists the owned ones |
 | `/businesstrouble <business> <robbery\|attack>` | `rsg.admin` or console | Starts trouble for a test |
 
-Business names: `tequilala`, `pitchers`, `hookies`, `henhouse`.
+Business name: `tequilala`.
 
 ## Exports
 Server: `GetOwner(business)` returns the citizen id or nil. `GetRole(src, business)` returns `owner`, `manager`, `worker` or nil.
@@ -86,7 +90,7 @@ Server: `GetOwner(business)` returns the citizen id or nil. `GetRole(src, busine
 Every action checks the role, the distance to the bar, that the player is alive, and a cooldown. Prices and amounts are worked out on the server. The van is made by the server, which checks its driver, place, damage and travel time; a delivery that is too fast is refused and reported to rsg-anticheat. Robberies and attacks can only cost something, never pay out, so a changed client gains nothing from them.
 
 ## Notes
-- Check in game: the signs, the seven van pickups, the unloading spots, how the thief drives and where the attackers appear.
+- Check in game: that the front door of Tequi-la-la is open (nothing in this resource locks or unlocks it), where the bartender stands, the sign, the five van pickups, the unloading spots, how the thief drives and where the attackers appear.
 - Languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro.
 
 ## Discord log

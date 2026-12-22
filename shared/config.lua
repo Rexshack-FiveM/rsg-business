@@ -1,9 +1,11 @@
 Config = {}
 
-Config.UseTarget = true      -- rsg-target at the sign; without it a marker and the E key are used
-Config.Distance = 2.5        -- metres from the sign to open the panel
+Config.UseTarget = true      -- rsg-target on the NPC; without it a marker and the E key are used
+Config.Distance = 3.0        -- metres from the NPC to open the panel
+Config.Npc = { Scenario = 'WORLD_HUMAN_STAND_IMPATIENT', Range = 25.0 } -- the person at each bar, made within Range metres; false for an invisible spot
 Config.MaxPerPlayer = 1      -- businesses one character may own
 Config.SellBack = 0.5        -- part of the price paid that comes back on selling (upgrades are not refunded)
+Config.RefundRemoved = true  -- a business taken out of shared/locations.lua: its owner gets the price paid and the safe back at the next login
 Config.PayTo = 'bank'        -- where money taken out of the safe and run pay goes: 'bank' or 'cash'
 Config.CancelCommand = 'barcancel'            -- drops the supply run you are on (false for none)
 Config.ReleaseCommand = 'businessrelease'     -- staff: /businessrelease <business>, puts it up for sale again without paying the owner

@@ -127,5 +127,6 @@
   "not_yours": "Afacerea nu este de vânzare.",
   "cancel": "Anulează",
   "confirm": "Confirmă",
-  "close": "Închide"
+  "close": "Închide",
+  "removed_refund": "Afacerea ta a fost închisă definitiv. Ai primit înapoi $%s."
 }

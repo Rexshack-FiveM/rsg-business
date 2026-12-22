@@ -127,5 +127,6 @@
   "not_yours": "Ten lokal nie jest na sprzedaż.",
   "cancel": "Anuluj",
   "confirm": "Potwierdź",
-  "close": "Zamknij"
+  "close": "Zamknij",
+  "removed_refund": "Twój lokal został zamknięty na stałe. Odzyskujesz $%s."
 }

@@ -2,9 +2,9 @@
 
 > **For FiveM for GTA V Enhanced only.** Not tested on a live server.
 
-Player owned businesses, starting with the four bars of the game's own property system: Tequi-la-la, Pitchers, Hookies and The Hen House. An owner keeps the bar stocked, earns into a safe, hires staff, buys upgrades and protects the place.
+Player owned businesses, starting with a bar from the game's own property system: Tequi-la-la, which has an interior in the base game. An owner keeps the bar stocked, earns into a safe, hires staff, buys upgrades and protects the place.
 
-1. Go to a bar with a **for sale** icon on the map and open it at the sign. The price is paid from the bank account.
+1. Go to the bar with the **for sale** icon on the map and talk to the **bartender** behind the counter (hold Left Alt and aim, with rsg-target). The price is paid from the bank account.
 2. While the bar has stock it sells one unit every 10 minutes and the money goes into the **safe**, also while the owner is offline. It stops when the stock is empty or the safe is full.
 3. **Collect free supplies**: drive to the marked van and bring it back. Damage to the van costs part of the load. Or order supplies, paid from the safe.
 4. **Take money out** of the safe at the bar. Only the owner can.
@@ -15,9 +15,6 @@ Player owned businesses, starting with the four bars of the game's own property 
 | Bar | Price | One unit sells for |
 |---|---|---|
 | Tequi-la-la | $175,000 | $57 |
-| Pitchers | $110,000 | $40 |
-| Hookies | $90,000 | $33 |
-| The Hen House | $45,000 | $20 |
 
 Prices are before the multipliers and tax of rsg-economy.
 
@@ -30,6 +27,12 @@ Settings: `shared/config.lua` (trading, upgrades, supply runs, trouble) and `sha
 Commands: `/barcancel` drops your supply run. Staff: `/businessrelease <business>` puts a business up for sale again, `/businesstrouble <business> <robbery|attack>` starts trouble for a test.
 
 See DOCS.md for details.
+
+## 1.2.0: Tequi-la-la only
+The bartender stands inside, behind the bar. Pitchers, Hookies and The Hen House were removed because the base game has no interior for them. Anyone who owned one gets the price paid and the money in the safe back in the bank at the next login (`Config.RefundRemoved`); upgrades are not refunded.
+
+## 1.1.0: an NPC at every bar
+The panel is opened by targeting a bartender instead of the for sale sign. Place and model: `npc` and `ped` in `shared/locations.lua`; `Config.Npc` turns the NPCs off.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `business`. Set `set rsg_webhook_business "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.

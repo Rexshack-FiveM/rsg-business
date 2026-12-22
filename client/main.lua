@@ -1,7 +1,7 @@
 -- Map icons, for sale signs, the target and the panel. The server decides everything; this only asks.
 Client = { map = {}, isOpen = false }
 local labels = LocaleTable()
-local blips, zones, signs = {}, {}, {}
+local blips, zones, signs, npcs = {}, {}, {}, {}
 local current, opening = nil, false
 
 function Client.notify(key, kind) exports['rsg-core']:Notify({ description = L(key), type = kind or 'info', icon = 'briefcase' }) end
@@ -24,7 +24,7 @@ end
 -- One line on the screen: { title, text, percent }. Each part (run, trouble) has its own.
 function Client.hud(id, data) SendNUIMessage({ action = 'hud', id = id, data = data or false }) end
 
-local function doorOf(def) return vector3(def.sign.x, def.sign.y, def.sign.z + 1.0) end
+local function doorOf(def) return vector3(def.npc.x, def.npc.y, def.npc.z + 1.0) end
 
 ---------------------------------------------------------------- the panel
 -- Keeps push-to-talk working while the panel has the mouse: the game ignores every other control meanwhile.
@@ -94,24 +94,21 @@ local function drawBlips()
     end
 end
 
-local function removeZones()
-    if GetResourceState('rsg-target') == 'started' then
-        for _, z in ipairs(zones) do exports['rsg-target']:removeZone(z) end
-    end
-    zones = {}
+local function optionFor(key)
+    return { name = 'business_' .. key, label = L('target_open', Config.Businesses[key].label), icon = 'fa-solid fa-store', distance = Config.Distance,
+        onSelect = function() CreateThread(function() open(key) end) end }
 end
 
-local function addZones()
-    if not useTarget() then return end
-    removeZones()
-    for key, def in pairs(Config.Businesses) do
-        zones[#zones + 1] = exports['rsg-target']:addSphereZone({ coords = doorOf(def), radius = 1.3, name = 'rsg-business:' .. key, options = {
-            { name = 'business_' .. key, label = L('target_open', def.label), icon = 'fa-solid fa-store', distance = Config.Distance,
-                onSelect = function() CreateThread(function() open(key) end) end },
-        } })
-    end
+local function removeZone(key)
+    if zones[key] and GetResourceState('rsg-target') == 'started' then exports['rsg-target']:removeZone(zones[key]) end
+    zones[key] = nil
 end
-AddEventHandler('onClientResourceStart', function(res) if res == 'rsg-target' then zones = {} addZones() end end)
+
+-- An invisible spot, for Config.Npc = false or when the NPC cannot be made.
+local function addZone(key)
+    if zones[key] or not useTarget() then return end
+    zones[key] = exports['rsg-target']:addSphereZone({ coords = doorOf(Config.Businesses[key]), radius = 1.3, name = 'rsg-business:' .. key, options = { optionFor(key) } })
+end
 
 RegisterNetEvent('rsg-business:client:map', function(map)
     Client.map = type(map) == 'table' and map or {}
@@ -126,6 +123,63 @@ function Client.model(model)
     while not HasModelLoaded(model) and tries < 100 do Wait(20) tries = tries + 1 end
     return HasModelLoaded(model)
 end
+
+---------------------------------------------------------------- the NPC, also seen by this player only
+local function removeNpc(key)
+    local n = npcs[key]
+    if not n then return end
+    npcs[key] = nil
+    if n.target and GetResourceState('rsg-target') == 'started' then exports['rsg-target']:removeLocalEntity(n.ped, 'business_' .. key) end
+    if DoesEntityExist(n.ped) then DeleteEntity(n.ped) end
+end
+
+local function makeNpc(key, def)
+    local model, s = joaat(def.ped), def.npc
+    if not Client.model(model) then return end
+    local inside, tries = GetInteriorAtCoords(s.x, s.y, s.z + 1.0), 0
+    while inside ~= 0 and not IsInteriorReady(inside) and tries < 40 do Wait(50) tries = tries + 1 end -- made too early they would not be drawn
+    local ped = CreatePed(26, model, s.x, s.y, s.z, s.w, false, false)
+    SetModelAsNoLongerNeeded(model)
+    if ped == 0 then return end
+    SetEntityAsMissionEntity(ped, true, true)
+    SetBlockingOfNonTemporaryEvents(ped, true)
+    SetEntityInvincible(ped, true)
+    SetPedCanRagdoll(ped, false)
+    FreezeEntityPosition(ped, true)
+    if Config.Npc.Scenario then TaskStartScenarioInPlace(ped, Config.Npc.Scenario, 0, true) end
+    npcs[key] = { ped = ped }
+end
+
+CreateThread(function()
+    while true do
+        local pos = GetEntityCoords(PlayerPedId())
+        for key, def in pairs(Config.Businesses) do
+            if not Config.Npc then
+                addZone(key)
+            else
+                local n, close = npcs[key], #(pos - doorOf(def)) < Config.Npc.Range
+                if n and (not close or not DoesEntityExist(n.ped)) then removeNpc(key) n = nil end
+                if close and not n then makeNpc(key, def) n = npcs[key] end
+                if n then
+                    removeZone(key)
+                    if not n.target and useTarget() then
+                        n.target = true
+                        exports['rsg-target']:addLocalEntity(n.ped, optionFor(key))
+                    end
+                elseif close then
+                    addZone(key)
+                end
+            end
+        end
+        Wait(1000)
+    end
+end)
+-- A restarted rsg-target has forgotten everything; the loop above adds it again.
+AddEventHandler('onClientResourceStart', function(res)
+    if res ~= 'rsg-target' then return end
+    zones = {}
+    for _, n in pairs(npcs) do n.target = nil end
+end)
 
 CreateThread(function()
     if not Config.SaleSign then return end
@@ -158,9 +212,6 @@ CreateThread(function()
     while not map and tries < 20 do Wait(2000) tries = tries + 1 map = Callback.await('map') end
     if map then Client.map = map end
     drawBlips()
-    tries = 0
-    while Config.UseTarget and GetResourceState('rsg-target') ~= 'started' and tries < 100 do Wait(100) tries = tries + 1 end
-    if #zones == 0 then addZones() end
     while true do
         local wait = 1000
         if not useTarget() and not Client.isOpen then
@@ -187,6 +238,6 @@ AddEventHandler('rsg-core:client:dataChanged', function(data) if not data then C
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     Client.close()
-    removeZones()
+    for key in pairs(Config.Businesses) do removeNpc(key) removeZone(key) end
     for _, s in pairs(signs) do if DoesEntityExist(s) then DeleteEntity(s) end end
 end)
