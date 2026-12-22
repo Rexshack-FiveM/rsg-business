@@ -128,5 +128,14 @@
   "cancel": "Cancelar",
   "confirm": "Confirmar",
   "close": "Cerrar",
-  "removed_refund": "Tu negocio ha cerrado definitivamente. Has recuperado $%s."
+  "removed_refund": "Tu negocio ha cerrado definitivamente. Has recuperado $%s.",
+  "band": "Banda en vivo",
+  "band_hint": "Toca en el escenario %s minutos. Cada venta en ese tiempo sube la popularidad en %s.",
+  "band_book": "Contratar la banda por %s",
+  "band_ask": "¿Contratar la banda por %s de la caja fuerte? Empieza enseguida y toca %s minutos.",
+  "band_playing": "La banda toca %s minutos más.",
+  "band_wait": "Se puede volver a contratar la banda en %s minutos.",
+  "band_booked": "La banda estará en el escenario los próximos %s minutos.",
+  "err_band": "Todavía no se puede volver a contratar la banda.",
+  "log_band": "Banda contratada"
 }

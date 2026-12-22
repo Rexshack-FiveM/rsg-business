@@ -34,6 +34,16 @@ Trading goes on while the owner is offline, but not while the server is off. Wit
 
 **Order** (owner and managers): up to 24 units for 45% of what they sell for, paid from the safe, delivered after 20 minutes.
 
+## Live band
+`Config.Band` (set it to `false` for none), for businesses with a `stage` in `shared/locations.lua`.
+- Booked by the owner or a manager, paid from the safe: `Price` ($150). It starts at once and plays for `Minutes` (60); the next booking is possible `Cooldown` (60) minutes after it ends. Not during a robbery or attack.
+- Every sale while it plays raises the popularity by `Popularity` (3) instead of lowering it. Without stock, or with a full safe, nothing is sold and nothing is gained.
+- The band is still on after a restart when its time is not up.
+- Every player within `Range` metres sees the band; it is made by their own game, is not networked and cannot be hurt. The microphone stands and guitar of the club are hidden meanwhile.
+- `DrumKit`: set it to `false` when two drum kits stand in each other.
+- `Radio`: the station that comes from the stage. The band does not follow the song.
+- `stage.band`: `act` (`sing`, `guitar`, `drums`), `ped`, `at` and, for a guitar, `prop`. `stage.kit` is the drum kit; the drummer is lined up with it.
+
 ## Upgrades
 Each has two levels, paid from the bank as a part of the price paid for the bar (rsg-economy `service` category).
 | Upgrade | Level 1 / 2 | Effect per level |
@@ -47,7 +57,7 @@ Each has two levels, paid from the bank as a part of the price paid for the bar 
 | | Owner | Manager | Worker |
 |---|---|---|---|
 | Supply runs, stock, popularity, history | yes | yes | yes |
-| See the safe, order supplies | yes | yes | no |
+| See the safe, order supplies, book the band | yes | yes | no |
 | Take money out, upgrades, staff, pay, sell | yes | no | no |
 
 Hiring needs both people at the bar. These roles are not an rsg-core job, so a worker keeps their own job.
@@ -69,7 +79,7 @@ Ledger reasons: `shop:business` (bought), `service:business_upgrade`, `business:
 Needs rsg-reputation (optional). Track `business`, reason `job_bar`: 3 per supply run, 1 extra when careful, 2 for stopping a robbery or attack. Set `Config.Reputation` to `false` for none.
 
 ## Adding a business
-Add an entry to `Config.Businesses` in `shared/locations.lua` with `label`, `price`, `unit`, `npc`, `ped`, `sign`, `drop`, `pickups` (numbers from `Config.Pickups`), `gang` and at least five `attack` spots. Do not rename the key of a business that has an owner. The texts speak of a bar.
+Add an entry to `Config.Businesses` in `shared/locations.lua` with `label`, `price`, `unit`, `npc`, `ped`, `sign`, `drop`, `pickups` (numbers from `Config.Pickups`), `gang` and at least five `attack` spots, and `stage` for a live band. Do not rename the key of a business that has an owner. The texts speak of a bar.
 
 ## Commands
 | Command | Who | What |
@@ -90,12 +100,12 @@ Server: `GetOwner(business)` returns the citizen id or nil. `GetRole(src, busine
 Every action checks the role, the distance to the bar, that the player is alive, and a cooldown. Prices and amounts are worked out on the server. The van is made by the server, which checks its driver, place, damage and travel time; a delivery that is too fast is refused and reported to rsg-anticheat. Robberies and attacks can only cost something, never pay out, so a changed client gains nothing from them.
 
 ## Notes
-- Check in game: that the front door of Tequi-la-la is open (nothing in this resource locks or unlocks it), where the bartender stands, the sign, the five van pickups, the unloading spots, how the thief drives and where the attackers appear.
+- Check in game: that the front door of Tequi-la-la is open (nothing in this resource locks or unlocks it), where the bartender stands, the band (places, drum kit, guitars, music), the sign, the five van pickups, the unloading spots, how the thief drives and where the attackers appear.
 - Languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `business`. Set `set rsg_webhook_business "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Events: `bought`, `sold`, `released` (`Config.LogOwner`), `withdraw` (`LogMoney`, `LogAlert`), `order`, `upgrade`, `hire`, `fire` (`LogManage`), `run` (`LogRuns`), `trouble` (`LogTrouble`). Use `/webhooktest business` to check it.
+Events: `bought`, `sold`, `released` (`Config.LogOwner`), `withdraw` (`LogMoney`, `LogAlert`), `order`, `band`, `upgrade`, `hire`, `fire` (`LogManage`), `run` (`LogRuns`), `trouble` (`LogTrouble`). Use `/webhooktest business` to check it.
 
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

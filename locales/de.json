@@ -128,5 +128,14 @@
   "cancel": "Abbrechen",
   "confirm": "Bestätigen",
   "close": "Schließen",
-  "removed_refund": "Dein Geschäft wurde endgültig geschlossen. Du hast $%s zurückbekommen."
+  "removed_refund": "Dein Geschäft wurde endgültig geschlossen. Du hast $%s zurückbekommen.",
+  "band": "Live-Band",
+  "band_hint": "Spielt %s Minuten auf der Bühne. Jeder Verkauf in dieser Zeit erhöht die Beliebtheit um %s.",
+  "band_book": "Band für %s buchen",
+  "band_ask": "Band für %s aus dem Tresor buchen? Sie fängt sofort an und spielt %s Minuten.",
+  "band_playing": "Die Band spielt noch %s Minuten.",
+  "band_wait": "Die Band kann in %s Minuten wieder gebucht werden.",
+  "band_booked": "Die Band steht die nächsten %s Minuten auf der Bühne.",
+  "err_band": "Die Band kann noch nicht wieder gebucht werden.",
+  "log_band": "Live-Band gebucht"
 }

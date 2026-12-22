@@ -128,5 +128,14 @@
   "cancel": "Cancel",
   "confirm": "Confirm",
   "close": "Close",
-  "removed_refund": "Your business was closed for good. You got $%s back."
+  "removed_refund": "Your business was closed for good. You got $%s back.",
+  "band": "Live band",
+  "band_hint": "Plays on the stage for %s minutes. Every sale in that time raises popularity by %s.",
+  "band_book": "Book the band for %s",
+  "band_ask": "Book the band for %s from the safe? It starts right away and plays for %s minutes.",
+  "band_playing": "The band is playing for another %s minutes.",
+  "band_wait": "The band can be booked again in %s minutes.",
+  "band_booked": "The band is on stage for the next %s minutes.",
+  "err_band": "The band cannot be booked again yet.",
+  "log_band": "Live band booked"
 }

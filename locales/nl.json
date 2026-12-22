@@ -128,5 +128,14 @@
   "cancel": "Annuleren",
   "confirm": "Bevestigen",
   "close": "Sluiten",
-  "removed_refund": "Je zaak is voorgoed gesloten. Je kreeg $%s terug."
+  "removed_refund": "Je zaak is voorgoed gesloten. Je kreeg $%s terug.",
+  "band": "Liveband",
+  "band_hint": "Speelt %s minuten op het podium. Elke verkoop in die tijd verhoogt de populariteit met %s.",
+  "band_book": "Band boeken voor %s",
+  "band_ask": "De band boeken voor %s uit de kluis? Hij begint meteen en speelt %s minuten.",
+  "band_playing": "De band speelt nog %s minuten.",
+  "band_wait": "De band kan over %s minuten weer geboekt worden.",
+  "band_booked": "De band staat de komende %s minuten op het podium.",
+  "err_band": "De band kan nog niet opnieuw geboekt worden.",
+  "log_band": "Band geboekt"
 }

@@ -28,6 +28,9 @@ Commands: `/barcancel` drops your supply run. Staff: `/businessrelease <business
 
 See DOCS.md for details.
 
+## 1.3.0: a live band
+The owner or a manager can book a live band at the panel: $150 from the safe for 60 minutes. A singer, a guitarist, a bassist and a drummer play on the stage, and every sale in that time raises the popularity by 3 instead of lowering it. They play along to the radio (Channel X), as the game has no recording of a band for this club. Settings: `Config.Band`, and `stage` in `shared/locations.lua`. The column `band_until` is added to `rsg_business` on start.
+
 ## 1.2.0: Tequi-la-la only
 The bartender stands inside, behind the bar. Pitchers, Hookies and The Hen House were removed because the base game has no interior for them. Anyone who owned one gets the price paid and the money in the safe back in the bank at the next login (`Config.RefundRemoved`); upgrades are not refunded.
 
@@ -36,7 +39,7 @@ The panel is opened by targeting a bartender instead of the for sale sign. Place
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `business`. Set `set rsg_webhook_business "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Logged: bought, sold and released (`Config.LogOwner`), money taken out (`Config.LogMoney`, alert level from `Config.LogAlert`), upgrades, staff and orders (`Config.LogManage`), supply runs (`Config.LogRuns`), robberies and attacks (`Config.LogTrouble`).
+Logged: bought, sold and released (`Config.LogOwner`), money taken out (`Config.LogMoney`, alert level from `Config.LogAlert`), upgrades, staff, orders and band bookings (`Config.LogManage`), supply runs (`Config.LogRuns`), robberies and attacks (`Config.LogTrouble`).
 
 ## Reputation
 A supply run gives 3 points, 1 extra for a careful drive, and stopping a robbery or attack gives 2. The points go to the business track of rsg-reputation. Change it with `Config.Reputation`.

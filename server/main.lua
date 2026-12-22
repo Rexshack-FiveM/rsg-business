@@ -5,7 +5,7 @@ local RES = GetCurrentResourceName()
 Biz = { bars = {}, runs = {}, trouble = {}, ready = false } -- bars[key] = the record of an owned business
 local bars, buying, stamps = Biz.bars, {}, {}
 local T = Config.Trade
-local COLUMNS = { 'stock', 'safe', 'popularity', 'wage', 'up_storage', 'up_equipment', 'up_staff', 'up_security', 'order_qty', 'order_at' }
+local COLUMNS = { 'stock', 'safe', 'popularity', 'wage', 'up_storage', 'up_equipment', 'up_staff', 'up_security', 'order_qty', 'order_at', 'band_until' }
 
 local function fail(err) return { ok = false, err = err } end
 Biz.fail = fail
@@ -69,6 +69,9 @@ function Biz.income(b)
     return math.max(1, math.floor(Economy.Price('fare', math.max(1, math.floor(base + 0.5)))))
 end
 
+-- Seconds the band still plays, 0 when there is none.
+function Biz.bandLeft(b) return Config.Band and math.max(0, b.band_until - os.time()) or 0 end
+
 function Biz.safeSize(b) return Config.Businesses[b.key].unit * T.SafeUnits end
 
 function Biz.popularity(b, change) b.popularity = math.max(0.0, math.min(100.0, b.popularity + change)) end
@@ -98,7 +101,7 @@ local function mapFor(src)
     local cid, out = core:GetCitizenId(src), {}
     for key in pairs(Config.Businesses) do
         local b = bars[key]
-        out[key] = { owned = b ~= nil, role = b and Biz.role(b, cid) or nil }
+        out[key] = { owned = b ~= nil, role = b and Biz.role(b, cid) or nil, band = b and Biz.bandLeft(b) > 0 and Biz.bandLeft(b) or nil }
     end
     return out
 end
@@ -137,6 +140,11 @@ function Biz.view(src, key, msg)
     out.run = run and { mine = run.src == src, name = run.name } or nil
     out.trouble = trouble and trouble.kind or nil
     out.ordered = b.order_qty > 0 and { units = b.order_qty, minutes = math.max(1, math.ceil((b.order_at - os.time()) / 60)) } or nil
+    if Config.Band and def.stage then
+        local left, again = Biz.bandLeft(b), b.band_until + Config.Band.Cooldown * 60 - os.time()
+        out.band = { price = Config.Band.Price, minutes = Config.Band.Minutes, gain = Config.Band.Popularity,
+            left = left > 0 and math.ceil(left / 60) or nil, wait = left == 0 and again > 0 and math.ceil(again / 60) or nil }
+    end
     out.log = MySQL.query.await('SELECT name, kind, amount, created FROM rsg_business_log WHERE business = ? ORDER BY id DESC LIMIT ?', { key, Config.LogRows }) or {}
     if role == 'worker' then return out end
     out.safe, out.safeSize = b.safe, Biz.safeSize(b)
@@ -201,7 +209,7 @@ action('buy', ANY, function(src, _, key, b, d)
         return fail('err_generic')
     end
     bars[key] = { key = key, owner = cid, owner_name = Biz.name(d), price = price, stock = T.StartStock, safe = 0, popularity = T.PopularityStart + 0.0, wage = 0,
-        up_storage = 0, up_equipment = 0, up_staff = 0, up_security = 0, order_qty = 0, order_at = 0, staff = {} }
+        up_storage = 0, up_equipment = 0, up_staff = 0, up_security = 0, order_qty = 0, order_at = 0, band_until = 0, staff = {} }
     Economy.Collect(price, 'sales tax: business')
     Biz.note(key, Biz.name(d), 'bought', price)
     Biz.log(Config.LogOwner, 'bought', src, 'Business bought', 'alert', key, { { name = 'Price', value = '$' .. price } })
@@ -279,6 +287,20 @@ action('order', MANAGERS, function(src, _, key, b, d)
     return Biz.view(src, key, L('ordered', units, Config.Order.Minutes))
 end)
 
+action('band', MANAGERS, function(src, _, key, b, d)
+    local band = Config.Band
+    if not band or not Config.Businesses[key].stage then return fail('err_generic') end
+    if Biz.trouble[key] then return fail('err_trouble') end
+    if os.time() < b.band_until + band.Cooldown * 60 then return fail('err_band') end
+    if b.safe < band.Price then return fail('err_safe') end
+    b.safe, b.band_until, b.band_on = b.safe - band.Price, os.time() + band.Minutes * 60, true
+    Biz.save(b)
+    Biz.sync()
+    Biz.note(key, Biz.name(d), 'band', band.Price)
+    Biz.log(Config.LogManage, 'band', src, 'Live band booked', 'info', key, { { name = 'Price', value = '$' .. band.Price } })
+    return Biz.view(src, key, L('band_booked', band.Minutes))
+end)
+
 action('upgrade', OWNER, function(src, data, key, b, d)
     local kind = data.kind
     if type(kind) ~= 'string' or not Config.Upgrades[kind] then return fail('err_generic') end
@@ -343,6 +365,7 @@ function Biz.trade(b)
     if b.stock > 0 and room > 0 then
         b.stock = b.stock - 1
         b.safe = b.safe + math.min(room, Biz.income(b))
+        if Biz.bandLeft(b) > 0 then loss = -Config.Band.Popularity end
         if b.stock == T.LowStock then Biz.tell(b, 'stock_low', 'warn', def.label) end
         if b.stock == 0 then Biz.tell(b, 'stock_empty', 'warn', def.label) end
         if b.safe >= Biz.safeSize(b) then Biz.tell(b, 'safe_full', 'warn', def.label) end
@@ -372,6 +395,7 @@ local function minutes()
         for _, b in ipairs(list) do
             local ok, err = pcall(function()
                 arrive(b, now)
+                if b.band_on and Biz.bandLeft(b) == 0 then b.band_on = nil Biz.sync() end
                 if minute % T.Minutes == 0 then Biz.trade(b) end
                 Biz.troubleMinute(b)
             end)
@@ -447,10 +471,14 @@ CreateThread(function()
     for statement in (LoadResourceFile(RES, 'sql/rsg-business.sql') or ''):gmatch('[^;]+') do
         if statement:find('%S') then MySQL.query.await(statement) end
     end
+    -- 1.3.0 added band_until.
+    local has = MySQL.scalar.await('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', { 'rsg_business', 'band_until' })
+    if (tonumber(has) or 0) == 0 then MySQL.query.await('ALTER TABLE rsg_business ADD COLUMN band_until INT UNSIGNED NOT NULL DEFAULT 0') end
     MySQL.update.await('DELETE FROM rsg_business_log WHERE created < ?', { os.time() - Config.LogKeepDays * 86400 })
     for _, r in ipairs(MySQL.query.await('SELECT * FROM rsg_business') or {}) do
         if Config.Businesses[r.business] then
             r.key, r.staff, r.popularity = r.business, {}, tonumber(r.popularity) + 0.0
+            r.band_on = Biz.bandLeft(r) > 0 or nil
             bars[r.business] = r
         end
     end

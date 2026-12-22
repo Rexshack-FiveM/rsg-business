@@ -128,5 +128,14 @@
   "cancel": "Annuler",
   "confirm": "Confirmer",
   "close": "Fermer",
-  "removed_refund": "Votre commerce a fermé définitivement. Vous avez récupéré $%s."
+  "removed_refund": "Votre commerce a fermé définitivement. Vous avez récupéré $%s.",
+  "band": "Groupe en concert",
+  "band_hint": "Joue sur scène pendant %s minutes. Chaque vente pendant ce temps augmente la popularité de %s.",
+  "band_book": "Réserver le groupe pour %s",
+  "band_ask": "Réserver le groupe pour %s pris dans le coffre ? Il commence tout de suite et joue %s minutes.",
+  "band_playing": "Le groupe joue encore %s minutes.",
+  "band_wait": "Le groupe pourra être réservé de nouveau dans %s minutes.",
+  "band_booked": "Le groupe est sur scène pour les %s prochaines minutes.",
+  "err_band": "Le groupe ne peut pas encore être réservé de nouveau.",
+  "log_band": "Groupe réservé"
 }

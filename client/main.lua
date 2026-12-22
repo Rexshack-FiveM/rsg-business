@@ -61,7 +61,7 @@ local function open(key)
     SendNUIMessage({ action = 'show', labels = labels, data = res })
 end
 
-local allowed = { open = true, buy = true, sell = true, withdraw = true, order = true, upgrade = true, wage = true, hire = true, fire = true, runStart = true, runCancel = true }
+local allowed = { open = true, buy = true, sell = true, withdraw = true, order = true, band = true, upgrade = true, wage = true, hire = true, fire = true, runStart = true, runCancel = true }
 RegisterNUICallback('rpc', function(data, cb)
     if not Client.isOpen or type(data) ~= 'table' or not allowed[data.name] then return cb({ ok = false, err = 'err_generic' }) end
     local body = type(data.data) == 'table' and data.data or {}

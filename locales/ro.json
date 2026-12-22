@@ -128,5 +128,14 @@
   "cancel": "Anulează",
   "confirm": "Confirmă",
   "close": "Închide",
-  "removed_refund": "Afacerea ta a fost închisă definitiv. Ai primit înapoi $%s."
+  "removed_refund": "Afacerea ta a fost închisă definitiv. Ai primit înapoi $%s.",
+  "band": "Trupă live",
+  "band_hint": "Cântă pe scenă %s minute. Fiecare vânzare din acest timp crește popularitatea cu %s.",
+  "band_book": "Rezervă trupa cu %s",
+  "band_ask": "Rezervi trupa cu %s din seif? Începe imediat și cântă %s minute.",
+  "band_playing": "Trupa mai cântă %s minute.",
+  "band_wait": "Trupa poate fi rezervată din nou peste %s minute.",
+  "band_booked": "Trupa este pe scenă în următoarele %s minute.",
+  "err_band": "Trupa nu poate fi rezervată din nou încă.",
+  "log_band": "Trupă rezervată"
 }

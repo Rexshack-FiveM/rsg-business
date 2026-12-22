@@ -35,6 +35,17 @@ Config.Upgrades = {
     security  = { prices = { 0.08, 0.16 }, add = 0.40 },  -- longer between robberies and attacks per level
 }
 
+-- A live band, booked at the panel and paid from the safe. Every sale while it plays raises the popularity instead of
+-- lowering it. Needs a `stage` in shared/locations.lua. false for none.
+Config.Band = {
+    Price = 150, Minutes = 60,
+    Cooldown = 60,           -- minutes after a night before the next one can be booked
+    Popularity = 3,          -- gained with every sale while the band plays
+    Range = 25.0,            -- metres from the stage at which a player's game shows it
+    DrumKit = true,          -- places a drum kit; false when the stage of your map already has one
+    Radio = 'RADIO_04_PUNK', -- station the band plays along to (Channel X); false for none
+}
+
 Config.Team = { Max = 5, MaxWage = 250 } -- staff per business, and the most the owner can set as pay for one supply run
 
 -- Free supplies: drive to the pickup, take the van and bring it back in one piece.

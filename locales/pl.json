@@ -128,5 +128,14 @@
   "cancel": "Anuluj",
   "confirm": "Potwierdź",
   "close": "Zamknij",
-  "removed_refund": "Twój lokal został zamknięty na stałe. Odzyskujesz $%s."
+  "removed_refund": "Twój lokal został zamknięty na stałe. Odzyskujesz $%s.",
+  "band": "Zespół na żywo",
+  "band_hint": "Gra na scenie przez %s min. Każda sprzedaż w tym czasie zwiększa popularność o %s.",
+  "band_book": "Zamów zespół za %s",
+  "band_ask": "Zamówić zespół za %s z sejfu? Zaczyna od razu i gra przez %s min.",
+  "band_playing": "Zespół gra jeszcze %s min.",
+  "band_wait": "Zespół można zamówić ponownie za %s min.",
+  "band_booked": "Zespół jest na scenie przez najbliższe %s min.",
+  "err_band": "Zespołu nie można jeszcze ponownie zamówić.",
+  "log_band": "Zamówiono zespół"
 }
