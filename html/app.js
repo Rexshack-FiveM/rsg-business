@@ -111,9 +111,9 @@ const views = {
         : d.order && button(t('order_button', d.order.units, money(d.order.price)), () => confirm(t('order_ask', d.order.units, money(d.order.price), d.order.minutes), () => act('order'))))
     const b = d.band
     const manages = d.role !== 'worker'
-    const band = b && box(t('band'), hint(b.left ? t('band_playing', b.left) : t('band_hint', b.minutes, b.gain)),
-      !b.left && manages && (b.wait ? hint(t('band_wait', b.wait))
-        : button(t('band_book', money(b.price)), () => confirm(t('band_ask', money(b.price), b.minutes), () => act('band')))))
+    const band = b && box(t(b.kind), hint(b.left ? t(b.kind + '_playing', b.left) : t(b.kind + '_hint', b.minutes, b.gain, b.tips)),
+      !b.left && manages && (b.wait ? hint(t(b.kind + '_wait', b.wait))
+        : button(t(b.kind + '_book', money(b.price)), () => confirm(t(b.kind + '_ask', money(b.price), b.minutes), () => act('band')))))
     const amount = field(t('amount'))
     const right = h('div', { class: 'box' }, h('h3', { text: t('popularity') }), h('div', { class: 'big', text: d.popularity + '%' }),
       meter(d.popularity, 100, t('popularity')), hint(t('popularity_hint')), d.role !== 'owner' && d.wage > 0 && kv(t('run_pay'), money(d.wage)))
@@ -144,7 +144,7 @@ const views = {
   history() {
     const rows = arr(S.data.log)
     const units = { run: '+', arrived: '+', attack_lost: '−' }
-    const cash = { withdraw: '−', order: '−', band: '−', robbery_lost: '−', bought: '−', upgrade: '−' }
+    const cash = { withdraw: '−', order: '−', band: '−', show: '−', robbery_lost: '−', bought: '−', upgrade: '−' }
     return rows.length ? rows.map(r => h('div', { class: 'row' },
       h('div', { class: 'grow' }, h('div', { text: t('log_' + r.kind) }),
         h('div', { class: 'sub', text: [new Date(r.created * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), r.name].filter(Boolean).join(' · ') })),
@@ -156,7 +156,7 @@ function content() {
   const d = S.data
   if (d.forSale) {
     const f = d.forSale
-    return [h('div', { class: 'big', text: money(f.price) }), hint(t('sale_text', f.minutes, money(f.unit))), hint(t('sale_text2')),
+    return [h('div', { class: 'big', text: money(f.price) }), hint(t(f.club ? 'sale_text_club' : 'sale_text', f.minutes, money(f.unit))), hint(t('sale_text2')),
       kv(t('start_stock'), num(f.stock)), kv(t('sell_back'), f.back + '%'),
       button(t('buy'), () => confirm(t('buy_ask', d.label, money(f.price)), () => act('buy')), 'primary')]
   }

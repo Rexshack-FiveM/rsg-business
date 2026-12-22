@@ -69,8 +69,15 @@ function Biz.income(b)
     return math.max(1, math.floor(Economy.Price('fare', math.max(1, math.floor(base + 0.5)))))
 end
 
--- Seconds the band still plays, 0 when there is none.
-function Biz.bandLeft(b) return Config.Band and math.max(0, b.band_until - os.time()) or 0 end
+-- What can be booked for the stage: a show in a club, a band elsewhere. Both use the column band_until.
+function Biz.event(key)
+    local def = Config.Businesses[key]
+    if def.club then return Config.Show, 'show' end
+    if def.stage then return Config.Band, 'band' end
+end
+
+-- Seconds the band or show still goes on, 0 when there is none.
+function Biz.bandLeft(b) return Biz.event(b.key) and math.max(0, b.band_until - os.time()) or 0 end
 
 function Biz.safeSize(b) return Config.Businesses[b.key].unit * T.SafeUnits end
 
@@ -99,9 +106,9 @@ end
 ---------------------------------------------------------------- what everybody can see on the map
 local function mapFor(src)
     local cid, out = core:GetCitizenId(src), {}
-    for key in pairs(Config.Businesses) do
+    for key, def in pairs(Config.Businesses) do
         local b = bars[key]
-        out[key] = { owned = b ~= nil, role = b and Biz.role(b, cid) or nil, band = b and Biz.bandLeft(b) > 0 and Biz.bandLeft(b) or nil }
+        out[key] = { drink = def.drinks and Biz.drinkPrice() or nil, owned = b ~= nil, role = b and Biz.role(b, cid) or nil, band = b and Biz.bandLeft(b) > 0 and Biz.bandLeft(b) or nil }
     end
     return out
 end
@@ -111,8 +118,8 @@ end
 Callback.register('map', function(src) return Biz.ready and mapFor(src) or false end)
 
 ---------------------------------------------------------------- the panel
-local function near(src, key)
-    local ped, s = GetPlayerPed(src), Config.Businesses[key].npc
+local function near(src, key, at)
+    local ped, s = GetPlayerPed(src), at or Config.Businesses[key].npc
     return ped and ped ~= 0 and #(GetEntityCoords(ped) - vector3(s.x, s.y, s.z + 1.0)) <= Config.Distance + 3.0
 end
 
@@ -128,7 +135,7 @@ function Biz.view(src, key, msg)
     local def, b, cid = Config.Businesses[key], bars[key], core:GetCitizenId(src)
     local out = { ok = true, id = key, label = def.label, msg = msg }
     if not b then
-        out.forSale = { price = buyPrice(key), unit = def.unit, minutes = T.Minutes, stock = T.StartStock, back = math.floor(Config.SellBack * 100) }
+        out.forSale = { club = def.club ~= nil, price = buyPrice(key), unit = def.unit, minutes = T.Minutes, stock = T.StartStock, back = math.floor(Config.SellBack * 100) }
         return out
     end
     local role = Biz.role(b, cid)
@@ -140,9 +147,10 @@ function Biz.view(src, key, msg)
     out.run = run and { mine = run.src == src, name = run.name } or nil
     out.trouble = trouble and trouble.kind or nil
     out.ordered = b.order_qty > 0 and { units = b.order_qty, minutes = math.max(1, math.ceil((b.order_at - os.time()) / 60)) } or nil
-    if Config.Band and def.stage then
-        local left, again = Biz.bandLeft(b), b.band_until + Config.Band.Cooldown * 60 - os.time()
-        out.band = { price = Config.Band.Price, minutes = Config.Band.Minutes, gain = Config.Band.Popularity,
+    local event, kind = Biz.event(key)
+    if event then
+        local left, again = Biz.bandLeft(b), b.band_until + event.Cooldown * 60 - os.time()
+        out.band = { kind = kind, price = event.Price, minutes = event.Minutes, gain = event.Popularity, tips = event.Tips and math.floor(event.Tips * 100 + 0.5) or nil,
             left = left > 0 and math.ceil(left / 60) or nil, wait = left == 0 and again > 0 and math.ceil(again / 60) or nil }
     end
     out.log = MySQL.query.await('SELECT name, kind, amount, created FROM rsg_business_log WHERE business = ? ORDER BY id DESC LIMIT ?', { key, Config.LogRows }) or {}
@@ -165,14 +173,14 @@ end
 local ANY, TEAM = false, { owner = true, manager = true, worker = true }
 local MANAGERS, OWNER = { owner = true, manager = true }, { owner = true }
 
--- roles false: also for people who do not work there. fn(src, data, key, b, d)
-local function action(name, roles, fn)
+-- roles false: also for people who do not work there. fn(src, data, key, b, d). spot(def): where to stand, if not at the npc.
+local function action(name, roles, fn, spot)
     Callback.register(name, function(src, data)
         local key = type(data) == 'table' and data.id
         if type(key) ~= 'string' or not Config.Businesses[key] or not Biz.ready then return fail('err_generic') end
         local d = core:GetPlayerData(src)
         if not d or core:IsDead(src) then return fail('err_generic') end
-        if not near(src, key) then return fail('err_far') end
+        if not near(src, key, spot and spot(Config.Businesses[key])) then return fail('err_far') end
         local b, now = bars[key], GetGameTimer()
         if name ~= 'open' then
             if stamps[src] and now - stamps[src] < 400 then return fail('err_wait') end
@@ -185,7 +193,7 @@ local function action(name, roles, fn)
         return fn(src, data, key, b, d)
     end)
 end
-Biz.action, Biz.TEAM = action, TEAM
+Biz.action, Biz.TEAM, Biz.ANY = action, TEAM, ANY
 
 action('open', ANY, function(src, _, key) return Biz.view(src, key) end)
 
@@ -288,17 +296,17 @@ action('order', MANAGERS, function(src, _, key, b, d)
 end)
 
 action('band', MANAGERS, function(src, _, key, b, d)
-    local band = Config.Band
-    if not band or not Config.Businesses[key].stage then return fail('err_generic') end
+    local band, kind = Biz.event(key)
+    if not band then return fail('err_generic') end
     if Biz.trouble[key] then return fail('err_trouble') end
-    if os.time() < b.band_until + band.Cooldown * 60 then return fail('err_band') end
+    if os.time() < b.band_until + band.Cooldown * 60 then return fail('err_' .. kind) end
     if b.safe < band.Price then return fail('err_safe') end
     b.safe, b.band_until, b.band_on = b.safe - band.Price, os.time() + band.Minutes * 60, true
     Biz.save(b)
     Biz.sync()
-    Biz.note(key, Biz.name(d), 'band', band.Price)
-    Biz.log(Config.LogManage, 'band', src, 'Live band booked', 'info', key, { { name = 'Price', value = '$' .. band.Price } })
-    return Biz.view(src, key, L('band_booked', band.Minutes))
+    Biz.note(key, Biz.name(d), kind, band.Price)
+    Biz.log(Config.LogManage, kind, src, kind == 'show' and 'Stage show booked' or 'Live band booked', 'info', key, { { name = 'Price', value = '$' .. band.Price } })
+    return Biz.view(src, key, L(kind .. '_booked', band.Minutes))
 end)
 
 action('upgrade', OWNER, function(src, data, key, b, d)
@@ -363,9 +371,13 @@ function Biz.trade(b)
     local loss = T.PopularityLoss * math.max(0, 1 - b.up_staff * Config.Upgrades.staff.add)
     local room = Biz.safeSize(b) - b.safe
     if b.stock > 0 and room > 0 then
+        local event, income = Biz.bandLeft(b) > 0 and Biz.event(b.key), Biz.income(b)
+        if event then
+            loss = -event.Popularity
+            income = income + math.floor(income * (event.Tips or 0) + 0.5) -- the customers tip
+        end
         b.stock = b.stock - 1
-        b.safe = b.safe + math.min(room, Biz.income(b))
-        if Biz.bandLeft(b) > 0 then loss = -Config.Band.Popularity end
+        b.safe = b.safe + math.min(room, income)
         if b.stock == T.LowStock then Biz.tell(b, 'stock_low', 'warn', def.label) end
         if b.stock == 0 then Biz.tell(b, 'stock_empty', 'warn', def.label) end
         if b.safe >= Biz.safeSize(b) then Biz.tell(b, 'safe_full', 'warn', def.label) end

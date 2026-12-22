@@ -3,6 +3,7 @@ Client = { map = {}, isOpen = false }
 local labels = LocaleTable()
 local blips, zones, signs, npcs = {}, {}, {}, {}
 local current, opening = nil, false
+Client.busy = false -- having a drink
 
 function Client.notify(key, kind) exports['rsg-core']:Notify({ description = L(key), type = kind or 'info', icon = 'briefcase' }) end
 function Client.help(key)
@@ -49,7 +50,7 @@ end
 
 local function open(key)
     local ped = PlayerPedId()
-    if opening or Client.isOpen or IsEntityDead(ped) or IsPedInAnyVehicle(ped, false) or IsPauseMenuActive() then return end
+    if opening or Client.busy or Client.isOpen or IsEntityDead(ped) or IsPedInAnyVehicle(ped, false) or IsPauseMenuActive() then return end
     opening = true
     local res = Callback.await('open', { id = key })
     opening = false
@@ -76,7 +77,7 @@ RegisterNUICallback('typing', function(data, cb)
 end)
 
 ---------------------------------------------------------------- map icons and targets
-local function useTarget() return Config.UseTarget and GetResourceState('rsg-target') == 'started' end
+function Client.useTarget() return Config.UseTarget and GetResourceState('rsg-target') == 'started' end
 
 local function drawBlips()
     for _, b in ipairs(blips) do if DoesBlipExist(b) then RemoveBlip(b) end end
@@ -85,7 +86,7 @@ local function drawBlips()
     for key, def in pairs(Config.Businesses) do
         local m = Client.map[key] or {}
         local b = AddBlipForCoord(def.sign.x, def.sign.y, def.sign.z)
-        SetBlipSprite(b, Config.Blip.sprite)
+        SetBlipSprite(b, def.blip or Config.Blip.sprite)
         SetBlipScale(b, Config.Blip.scale)
         SetBlipColour(b, m.role and Config.Blip.mine or m.owned and Config.Blip.other or Config.Blip.forSale)
         SetBlipAsShortRange(b, true)
@@ -94,9 +95,14 @@ local function drawBlips()
     end
 end
 
-local function optionFor(key)
-    return { name = 'business_' .. key, label = L('target_open', Config.Businesses[key].label), icon = 'fa-solid fa-store', distance = Config.Distance,
-        onSelect = function() CreateThread(function() open(key) end) end }
+local function optionsFor(key)
+    local list = { { name = 'business_' .. key, label = L('target_open', Config.Businesses[key].label), icon = 'fa-solid fa-store', distance = Config.Distance,
+        onSelect = function() CreateThread(function() open(key) end) end } }
+    if Config.Businesses[key].drinks and Config.Drinks then
+        list[2] = { name = 'business_drink_' .. key, label = L('target_drink', Client.map[key] and Client.map[key].drink or Config.Drinks.Price), icon = 'fa-solid fa-martini-glass',
+            distance = Config.Distance, onSelect = function() CreateThread(function() Client.drink(key) end) end }
+    end
+    return list
 end
 
 local function removeZone(key)
@@ -106,8 +112,8 @@ end
 
 -- An invisible spot, for Config.Npc = false or when the NPC cannot be made.
 local function addZone(key)
-    if zones[key] or not useTarget() then return end
-    zones[key] = exports['rsg-target']:addSphereZone({ coords = doorOf(Config.Businesses[key]), radius = 1.3, name = 'rsg-business:' .. key, options = { optionFor(key) } })
+    if zones[key] or not Client.useTarget() then return end
+    zones[key] = exports['rsg-target']:addSphereZone({ coords = doorOf(Config.Businesses[key]), radius = 1.3, name = 'rsg-business:' .. key, options = optionsFor(key) })
 end
 
 RegisterNetEvent('rsg-business:client:map', function(map)
@@ -129,9 +135,25 @@ local function removeNpc(key)
     local n = npcs[key]
     if not n then return end
     npcs[key] = nil
-    if n.target and GetResourceState('rsg-target') == 'started' then exports['rsg-target']:removeLocalEntity(n.ped, 'business_' .. key) end
+    if n.target and GetResourceState('rsg-target') == 'started' then exports['rsg-target']:removeLocalEntity(n.ped, { 'business_' .. key, 'business_drink_' .. key }) end
     if DoesEntityExist(n.ped) then DeleteEntity(n.ped) end
 end
+
+-- What the NPC does while nothing happens.
+function Client.idleNpc(ped, def)
+    local idle = def.idle
+    if idle and DoesAnimDictExist(idle[1]) then
+        RequestAnimDict(idle[1])
+        local tries = 0
+        while not HasAnimDictLoaded(idle[1]) and tries < 100 do Wait(20) tries = tries + 1 end
+        if HasAnimDictLoaded(idle[1]) then
+            TaskPlayAnim(ped, idle[1], idle[2], 4.0, -4.0, -1, 1, 0.0, false, false, false)
+            return RemoveAnimDict(idle[1])
+        end
+    end
+    if Config.Npc.Scenario then TaskStartScenarioInPlace(ped, Config.Npc.Scenario, 0, true) end
+end
+function Client.npcPed(key) return npcs[key] and DoesEntityExist(npcs[key].ped) and npcs[key].ped or nil end
 
 local function makeNpc(key, def)
     local model, s = joaat(def.ped), def.npc
@@ -146,7 +168,7 @@ local function makeNpc(key, def)
     SetEntityInvincible(ped, true)
     SetPedCanRagdoll(ped, false)
     FreezeEntityPosition(ped, true)
-    if Config.Npc.Scenario then TaskStartScenarioInPlace(ped, Config.Npc.Scenario, 0, true) end
+    Client.idleNpc(ped, def)
     npcs[key] = { ped = ped }
 end
 
@@ -162,9 +184,9 @@ CreateThread(function()
                 if close and not n then makeNpc(key, def) n = npcs[key] end
                 if n then
                     removeZone(key)
-                    if not n.target and useTarget() then
+                    if not n.target and Client.useTarget() then
                         n.target = true
-                        exports['rsg-target']:addLocalEntity(n.ped, optionFor(key))
+                        exports['rsg-target']:addLocalEntity(n.ped, optionsFor(key))
                     end
                 elseif close then
                     addZone(key)
@@ -214,7 +236,7 @@ CreateThread(function()
     drawBlips()
     while true do
         local wait = 1000
-        if not useTarget() and not Client.isOpen then
+        if not Client.useTarget() and not Client.isOpen and not Client.busy then
             local ped = PlayerPedId()
             local pos = GetEntityCoords(ped)
             for key, def in pairs(Config.Businesses) do
@@ -224,8 +246,10 @@ CreateThread(function()
                     wait = 0
                     DrawMarker(1, d.x, d.y, d.z - 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.2, 1.2, 0.6, 45, 212, 191, 140, false, false, 2, false, nil, nil, false)
                     if gap < Config.Distance then
-                        Client.help('prompt_open')
-                        if IsControlJustPressed(0, 38) then open(key) end
+                        local drinks = def.drinks and Config.Drinks
+                        Client.help(drinks and 'prompt_open_drink' or 'prompt_open')
+                        if IsControlJustPressed(0, 38) then open(key)
+                        elseif drinks and IsControlJustPressed(0, 47) then CreateThread(function() Client.drink(key) end) end
                     end
                 end
             end

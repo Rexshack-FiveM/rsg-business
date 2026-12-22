@@ -2,7 +2,7 @@
 
 > **For FiveM for GTA V Enhanced only.** Not tested on a live server.
 
-Player owned businesses, starting with a bar from the game's own property system: Tequi-la-la, which has an interior in the base game. An owner keeps the bar stocked, earns into a safe, hires staff, buys upgrades and protects the place.
+Player owned businesses: the bar Tequi-la-la and the club Vanilla Unicorn, both with the interior of the base game. An owner keeps the place stocked, earns into a safe, hires staff, buys upgrades and protects the place.
 
 1. Go to the bar with the **for sale** icon on the map and talk to the **bartender** behind the counter (hold Left Alt and aim, with rsg-target). The price is paid from the bank account.
 2. While the bar has stock it sells one unit every 10 minutes and the money goes into the **safe**, also while the owner is offline. It stops when the stock is empty or the safe is full.
@@ -15,6 +15,9 @@ Player owned businesses, starting with a bar from the game's own property system
 | Bar | Price | One unit sells for |
 |---|---|---|
 | Tequi-la-la | $175,000 | $57 |
+| Vanilla Unicorn | $300,000 | $95 |
+
+A character can own one business (`Config.MaxPerPlayer`).
 
 Prices are before the multipliers and tax of rsg-economy.
 
@@ -28,6 +31,15 @@ Commands: `/barcancel` drops your supply run. Staff: `/businessrelease <business
 
 See DOCS.md for details.
 
+## 1.4.0: the Vanilla Unicorn
+A club with the same stock, staff, upgrades, supply runs and safe as the bar, and more:
+- **Stage**: one dancer is always on stage. The owner or a manager can book a **stage show**: $250 from the safe for 60 minutes, with a dancer at all three poles and more customers. Every sale in that time raises the popularity by 3, and the customers tip another 25% into the safe. The dancers wear everyday and sports clothes.
+- **Bar**: anybody can buy a drink ($15) from the barmaid and drink it with her. From the second drink on you walk unsteadily; after four she stops serving until some have worn off.
+- **Tips from players**: throw $10 or $100 at the front of the stage. Drinks and tips go into the owner's safe.
+- **Bouncers**: one greets you at the door, one is inside. Stay on the stage or keep a weapon out after the warning and you are put out. Owner, staff and police may.
+
+There are no private dances. Settings: `Config.Show`, `Config.Club`, `Config.Drinks`, `Config.Tip`, and `club` in `shared/locations.lua`. No database change.
+
 ## 1.3.0: a live band
 The owner or a manager can book a live band at the panel: $150 from the safe for 60 minutes. A singer, a guitarist, a bassist and a drummer play on the stage, and every sale in that time raises the popularity by 3 instead of lowering it. They play along to the radio (Channel X), as the game has no recording of a band for this club. Settings: `Config.Band`, and `stage` in `shared/locations.lua`. The column `band_until` is added to `rsg_business` on start.
 
@@ -39,7 +51,7 @@ The panel is opened by targeting a bartender instead of the for sale sign. Place
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `business`. Set `set rsg_webhook_business "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Logged: bought, sold and released (`Config.LogOwner`), money taken out (`Config.LogMoney`, alert level from `Config.LogAlert`), upgrades, staff, orders and band bookings (`Config.LogManage`), supply runs (`Config.LogRuns`), robberies and attacks (`Config.LogTrouble`).
+Logged: bought, sold and released (`Config.LogOwner`), money taken out (`Config.LogMoney`, alert level from `Config.LogAlert`), upgrades, staff, orders, band and show bookings (`Config.LogManage`), drinks and tips of $100 or more (`Config.LogGuests`, `Config.LogGuestsMin`), supply runs (`Config.LogRuns`), robberies and attacks (`Config.LogTrouble`).
 
 ## Reputation
 A supply run gives 3 points, 1 extra for a careful drive, and stopping a robbery or attack gives 2. The points go to the business track of rsg-reputation. Change it with `Config.Reputation`.

@@ -46,6 +46,32 @@ Config.Band = {
     Radio = 'RADIO_04_PUNK', -- station the band plays along to (Channel X); false for none
 }
 
+-- The stage show of a club (a business with a `club` in shared/locations.lua). Booked at the panel and paid from the safe,
+-- like the band. Without a show one dancer is on stage; during a show every pole is taken and the customers tip. false for none.
+Config.Show = {
+    Price = 250, Minutes = 60, Cooldown = 60,
+    Popularity = 3,          -- gained with every sale during the show
+    Tips = 0.25,             -- customers' tips with every sale during the show, as a part of that sale; they go into the safe
+}
+Config.Club = {
+    Range = 35.0,            -- metres from the middle of the club at which a player's game shows the people inside
+    Customers = 4, ShowCustomers = 9, -- customers without and during a show, at most the spots in shared/locations.lua
+    Rules = true,            -- the bouncer puts out visitors who stay on the stage or keep a weapon out; owner and staff may
+    Grace = 8,               -- seconds to stop after the warning
+    Exempt = { police = true }, -- jobs that may
+}
+
+-- Drinks at the bar of a business with a `drinks` in shared/locations.lua. The money goes into the safe when it has an owner.
+Config.Drinks = {
+    Price = 15,              -- before rsg-economy's service multiplier and tax
+    Thirst = 10,
+    Max = 4,                 -- the bar stops serving somebody with this many drinks in them
+    WearOff = 4,             -- minutes until one drink has worn off
+    Effects = true,          -- unsteady walk and camera from the second drink on
+}
+-- What a player can throw on stage, from cash into the safe.
+Config.Tip = { Small = 10, Big = 100, Cooldown = 5 } -- Cooldown: seconds between two tips
+
 Config.Team = { Max = 5, MaxWage = 250 } -- staff per business, and the most the owner can set as pay for one supply run
 
 -- Free supplies: drive to the pickup, take the van and bring it back in one piece.
@@ -90,5 +116,7 @@ Config.LogOwner = true       -- bought, sold, released
 Config.LogMoney = true       -- money taken out of the safe
 Config.LogAlert = 25000      -- this much or more gets the alert level
 Config.LogManage = true      -- upgrades, staff, orders
+Config.LogGuests = true      -- drinks and tips of players of LogGuestsMin or more
+Config.LogGuestsMin = 100
 Config.LogRuns = true
 Config.LogTrouble = true

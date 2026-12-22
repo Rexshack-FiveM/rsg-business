@@ -3,7 +3,7 @@
 > **For FiveM for GTA V Enhanced only.** Not tested on a live server.
 
 ## Overview
-Player owned bars. The server owns every number (stock, safe, prices, popularity); the client only names the business and the action. Bars, signs, supply pickups and attackers follow the game scripts.
+Player owned bars and clubs. The server owns every number (stock, safe, prices, popularity); the client only names the business and the action. Bars, the club, supply pickups and attackers follow the game scripts.
 
 ## Requirements
 rsg-core and oxmysql. Discord channel `business` is in rsg-core 2.11.6. Optional: rsg-target (without it a marker and the E key are used), rsg-economy, rsg-reputation, rsg-fuel, rsg-anticheat.
@@ -44,6 +44,19 @@ Trading goes on while the owner is offline, but not while the server is off. Wit
 - `Radio`: the station that comes from the stage. The band does not follow the song.
 - `stage.band`: `act` (`sing`, `guitar`, `drums`), `ped`, `at` and, for a guitar, `prop`. `stage.kit` is the drum kit; the drummer is lined up with it.
 
+## The club (Vanilla Unicorn)
+For a business with a `club` in `shared/locations.lua`. The barmaid opens the panel, like the bartender of the bar. Every player's own game makes the people within `Config.Club.Range` (35 m); they are not networked and cannot be hurt.
+
+**Stage show** (`Config.Show`, `false` for none): booked like the band and saved in the same column (`band_until`). `Price` $250, `Minutes` 60, `Cooldown` 60. Every sale during it raises the popularity by `Popularity` (3), and customers tip `Tips` (25%) of that sale into the safe. Without a show one dancer is on stage and `Customers` (4) are there; during a show every pole is taken and `ShowCustomers` (9) are there.
+
+**Drinks** (`Config.Drinks`, `false` for none; needs `drinks = true` in `shared/locations.lua`): bought from the barmaid with cash, or from the bank without enough cash. `Price` $15 through rsg-economy's `service` category. The price without the tax goes into the safe. A drink gives `Thirst` (10). After `Max` (4) the bar stops serving until drinks have worn off (`WearOff`, 4 minutes each). `Effects` turns the unsteady walk and camera off. Drinks do not use up stock, but without stock an owned bar serves nothing.
+
+**Tips** (`Config.Tip`, `false` for none): `Small` $10 or `Big` $100 in cash, thrown at the front of the stage. All of it goes into the safe; refused when that is full. In a club without an owner the money for drinks and tips is simply gone.
+
+**Bouncers** (`Config.Club.Rules`): a visitor on the stage or with a weapon out is warned and put outside when they do it again or go on after `Grace` (8) seconds. The warning is forgotten after 2 minutes. The owner, staff and `Exempt` jobs (police) may. This runs in the player's own game: it is there for the atmosphere, not a security measure.
+
+`club` fields: `centre`, `doors` (unlocked for everybody), `poles`, `dancers` (ped models), `dj`, `bouncer`, `door`, `out`, `tip`, `rail`, `seats`, `customers`, `stage` (from, to, width) and `bar` (where the drinking scene starts). Without rsg-target: E opens the panel, G buys a drink, E at the stage throws the small tip.
+
 ## Upgrades
 Each has two levels, paid from the bank as a part of the price paid for the bar (rsg-economy `service` category).
 | Upgrade | Level 1 / 2 | Effect per level |
@@ -57,7 +70,7 @@ Each has two levels, paid from the bank as a part of the price paid for the bar 
 | | Owner | Manager | Worker |
 |---|---|---|---|
 | Supply runs, stock, popularity, history | yes | yes | yes |
-| See the safe, order supplies, book the band | yes | yes | no |
+| See the safe, order supplies, book the band or show | yes | yes | no |
 | Take money out, upgrades, staff, pay, sell | yes | no | no |
 
 Hiring needs both people at the bar. These roles are not an rsg-core job, so a worker keeps their own job.
@@ -73,13 +86,13 @@ Hiring needs both people at the bar. These roles are not an rsg-core job, so a w
 - `Config.Trouble.Enabled = false` turns it all off.
 
 ## Money
-Ledger reasons: `shop:business` (bought), `service:business_upgrade`, `business:bar` (money from the safe), `job:bar` (pay for a run), `refund:business` (sold back, or a purchase that failed).
+Ledger reasons: `shop:business` (bought), `service:business_upgrade`, `business:bar` (money from the safe), `service:bar_drink` and `service:club_tip` (drinks and tips of guests), `job:bar` (pay for a run), `refund:business` (sold back, or a purchase that failed).
 
 ## Reputation
 Needs rsg-reputation (optional). Track `business`, reason `job_bar`: 3 per supply run, 1 extra when careful, 2 for stopping a robbery or attack. Set `Config.Reputation` to `false` for none.
 
 ## Adding a business
-Add an entry to `Config.Businesses` in `shared/locations.lua` with `label`, `price`, `unit`, `npc`, `ped`, `sign`, `drop`, `pickups` (numbers from `Config.Pickups`), `gang` and at least five `attack` spots, and `stage` for a live band. Do not rename the key of a business that has an owner. The texts speak of a bar.
+Add an entry to `Config.Businesses` in `shared/locations.lua` with `label`, `price`, `unit`, `npc`, `ped`, `sign`, `drop`, `pickups` (numbers from `Config.Pickups`), `gang` and at least five `attack` spots, `stage` for a live band, `club` for a club, and optionally `blip`, `drinks` and `idle` (animation of the npc). Do not rename the key of a business that has an owner. The texts speak of a bar, or of a club with `club`.
 
 ## Commands
 | Command | Who | What |
@@ -88,7 +101,7 @@ Add an entry to `Config.Businesses` in `shared/locations.lua` with `label`, `pri
 | `/businessrelease <business>` | `rsg.admin` or console | For sale again, without paying the owner. Without a name it lists the owned ones |
 | `/businesstrouble <business> <robbery\|attack>` | `rsg.admin` or console | Starts trouble for a test |
 
-Business name: `tequilala`.
+Business names: `tequilala`, `vanillaunicorn`.
 
 ## Exports
 Server: `GetOwner(business)` returns the citizen id or nil. `GetRole(src, business)` returns `owner`, `manager`, `worker` or nil.
@@ -101,15 +114,20 @@ Every action checks the role, the distance to the bar, that the player is alive,
 
 ## Notes
 - Check in game: that the front door of Tequi-la-la is open (nothing in this resource locks or unlocks it), where the bartender stands, the band (places, drum kit, guitars, music), the sign, the five van pickups, the unloading spots, how the thief drives and where the attackers appear.
+- Check in game for the Vanilla Unicorn: that both doors open, the dancers at the three poles (the game itself only uses the first), the barmaid and the drinking scene, the customers at the rail and in the seats, the tip spot, the for sale sign (its place is an estimate) and the unloading spot in the street. The music is whatever the interior plays by itself.
 - Languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `business`. Set `set rsg_webhook_business "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Events: `bought`, `sold`, `released` (`Config.LogOwner`), `withdraw` (`LogMoney`, `LogAlert`), `order`, `band`, `upgrade`, `hire`, `fire` (`LogManage`), `run` (`LogRuns`), `trouble` (`LogTrouble`). Use `/webhooktest business` to check it.
+Events: `bought`, `sold`, `released` (`Config.LogOwner`), `withdraw` (`LogMoney`, `LogAlert`), `order`, `band`, `show`, `upgrade`, `hire`, `fire` (`LogManage`), `drink`, `tip` (`LogGuests`, from `LogGuestsMin`), `run` (`LogRuns`), `trouble` (`LogTrouble`). Use `/webhooktest business` to check it.
 
 ## 1.3.1: fixes
 
 - Unused code removed.
+
+## 1.4.0: the Vanilla Unicorn
+
+- New business `vanillaunicorn`, stage shows, drinks, tips and bouncers (`client/club.lua`, `server/guests.lua`).
 
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store
