@@ -107,5 +107,9 @@ Every action checks the role, the distance to the bar, that the player is alive,
 Uses the shared webhook system of rsg-core, channel `business`. Set `set rsg_webhook_business "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Events: `bought`, `sold`, `released` (`Config.LogOwner`), `withdraw` (`LogMoney`, `LogAlert`), `order`, `band`, `upgrade`, `hire`, `fire` (`LogManage`), `run` (`LogRuns`), `trouble` (`LogTrouble`). Use `/webhooktest business` to check it.
 
+## 1.3.1: fixes
+
+- Unused code removed.
+
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

@@ -454,8 +454,8 @@ AddEventHandler('rsg-core:server:playerLoaded', function(src)
     CreateThread(function() refundRemoved(src) end)
 end)
 AddEventHandler('rsg-core:server:characterDeleted', function(cid)
-    for key, b in pairs(Config.Businesses) do
-        b = bars[key]
+    for key in pairs(Config.Businesses) do
+        local b = bars[key]
         if b and b.owner == cid then release(key) elseif b then b.staff[cid] = nil end
     end
     MySQL.update('DELETE FROM rsg_business_staff WHERE citizenid = ?', { cid })

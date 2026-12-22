@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-business'
 author 'RexShack'
-version '1.3.0'
+version '1.3.1'
 repository 'https://github.com/Rexshack-FiveM/rsg-business'
 description 'RSG player owned businesses for FiveM for GTA V Enhanced: buy a bar, keep it stocked, hire staff, upgrade it and protect it'
 shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua', 'shared/locations.lua' }
