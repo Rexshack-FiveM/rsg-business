@@ -129,5 +129,8 @@ Events: `bought`, `sold`, `released` (`Config.LogOwner`), `withdraw` (`LogMoney`
 
 - New business `vanillaunicorn`, stage shows, drinks, tips and bouncers (`client/club.lua`, `server/guests.lua`).
 
+## 1.4.3
+Server exports for rsg-admin: `GetTaken()` lists what has an owner, `TakeBack(key, owner)` takes it back without paying anything (only when `owner` still has it).
+
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

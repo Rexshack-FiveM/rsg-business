@@ -476,6 +476,23 @@ end)
 AddEventHandler('playerDropped', function() stamps[source] = nil end)
 AddEventHandler('rsg-core:server:playerUnloaded', function(src) stamps[src] = nil end)
 
+-- For staff (rsg-admin): every business that has an owner.
+exports('GetTaken', function()
+    local list = {}
+    for key, b in pairs(bars) do list[#list + 1] = { key = key, label = Config.Businesses[key].label, owner = b.owner, name = b.owner_name, price = b.price, safe = b.safe } end
+    return list
+end)
+-- For staff: takes a business back without paying anything. owner: who has it according to the caller.
+exports('TakeBack', function(key, owner)
+    local b = bars[key]
+    if not b or b.owner ~= owner or buying[key] then return false end
+    buying[key] = true
+    local ok = release(key)
+    buying[key] = nil
+    if ok then Biz.log(Config.LogOwner, 'released', nil, 'Business taken back by staff', 'admin', key, { { name = 'Owner', value = b.owner_name } }) end
+    return ok
+end)
+
 exports('GetOwner', function(key) return bars[key] and bars[key].owner or nil end)
 exports('GetRole', function(src, key) return bars[key] and Biz.role(bars[key], core:GetCitizenId(src)) or nil end)
 
