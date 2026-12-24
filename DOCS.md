@@ -55,7 +55,7 @@ For a business with a `club` in `shared/locations.lua`. The barmaid opens the pa
 
 **Bouncers** (`Config.Club.Rules`): a visitor on the stage or with a weapon out is warned and put outside when they do it again or go on after `Grace` (8) seconds. The warning is forgotten after 2 minutes. The owner, staff and `Exempt` jobs (police) may. This runs in the player's own game: it is there for the atmosphere, not a security measure.
 
-`club` fields: `centre`, `doors` (unlocked for everybody), `poles`, `dancers` (ped models), `dj`, `bouncer`, `door`, `out`, `tip`, `rail`, `seats`, `customers`, `stage` (from, to, width) and `bar` (where the drinking scene starts). Without rsg-target: E opens the panel, G buys a drink, E at the stage throws the small tip.
+`club` fields: `centre`, `doors` (unlocked for everybody), `poles`, `dancers` (ped models), `dj`, `bouncer`, `door`, `out`, `tip`, `rail`, `seats`, `customers`, `stage` (from, to, width) and `bar` (where the drinking scene starts). The `dj` stays away when rsg-nightclubs (1.2.0) has a station at his decks. Without rsg-target: E opens the panel, G buys a drink, E at the stage throws the small tip.
 
 ## Upgrades
 Each has two levels, paid from the bank as a part of the price paid for the bar (rsg-economy `service` category).

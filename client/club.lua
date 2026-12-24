@@ -227,13 +227,20 @@ local function leave()
     for dict, loaded in pairs(h.dicts) do if loaded then RemoveAnimDict(dict) end end
 end
 
+-- A station of rsg-nightclubs at the decks: players are the DJ there, so ours stays away.
+local function playersDj(at)
+    if not at or GetResourceState('rsg-nightclubs') ~= 'started' then return false end
+    local ok, has = pcall(function() return exports['rsg-nightclubs']:HasBooth(vector3(at.x, at.y, at.z), 2.0) end)
+    return ok and has == true
+end
+
 local function arrive(key, club, interior)
     local h = { key = key, club = club, interior = interior, dicts = {}, dancers = {}, idlers = {}, rail = {}, seated = {} }
     here = h
     local dj = {}
     for i = 1, 5 do dj[i] = { DJ .. i, 'idle_0' .. i } end
     for _, who in ipairs({ { club.dj, dj }, { club.bouncer, bouncerClips() } }) do
-        local ped = who[1] and makePed(who[1].ped, who[1].at)
+        local ped = who[1] and not (who[1] == club.dj and playersDj(club.dj.at)) and makePed(who[1].ped, who[1].at) or nil
         if here ~= h then return delete(ped) end
         if ped then h.idlers[#h.idlers + 1] = { ped = ped, clips = who[2], bouncer = who[1] == club.bouncer } end
     end
