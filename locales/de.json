@@ -110,6 +110,7 @@
   "log_withdraw": "Aus dem Tresor entnommen",
   "log_order": "Waren bestellt",
   "log_arrived": "Lieferung angekommen",
+  "supplier": "Import-Export-Firma",
   "log_upgrade": "Verbesserung gekauft",
   "log_run": "Versorgungsfahrt",
   "log_robbery_won": "Dieb gefasst",

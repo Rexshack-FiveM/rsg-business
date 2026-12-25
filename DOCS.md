@@ -132,5 +132,8 @@ Events: `bought`, `sold`, `released` (`Config.LogOwner`), `withdraw` (`LogMoney`
 ## 1.4.3
 Server exports for rsg-admin: `GetTaken()` lists what has an owner, `TakeBack(key, owner)` takes it back without paying anything (only when `owner` still has it).
 
+## 1.5.0: import and export company
+Owners and managers can order stock from the player owned import and export company (rsg-importexport) with their phone, paid from the safe of the business. New server exports for that resource only: `SupplyInfo`, `SupplyPay`, `SupplyBack` and `SupplyArrive`. What is paid counts as `business:bar` in the ledger, like money taken out of the safe.
+
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

@@ -110,6 +110,7 @@
   "log_withdraw": "金庫から取り出し",
   "log_order": "商品を注文",
   "log_arrived": "配送が到着",
+  "supplier": "輸出入会社",
   "log_upgrade": "アップグレードを購入",
   "log_run": "仕入れ",
   "log_robbery_won": "泥棒を捕まえた",

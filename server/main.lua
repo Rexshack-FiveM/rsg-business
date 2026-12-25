@@ -493,6 +493,50 @@ exports('TakeBack', function(key, owner)
     return ok
 end)
 
+-- For rsg-importexport: supplies that are ordered from the import and export company.
+local function supplier() return Biz.ready and GetInvokingResource() == 'rsg-importexport' end
+-- cid: may this character order for the business? room: units of stock that still fit.
+exports('SupplyInfo', function(key, cid)
+    local b = supplier() and bars[key]
+    if not b then return nil end
+    local role = Biz.role(b, cid)
+    return { label = Config.Businesses[key].label, can = role ~= nil and MANAGERS[role] == true, safe = b.safe, room = math.max(0, Biz.capacity(b) - b.stock - b.order_qty) }
+end)
+-- The takings of a business are counted as new money when they leave the safe, so also here (business:bar).
+local function supplyMoney(b, amount) TriggerEvent('rsg-core:server:offlineMoneyChanged', b.owner, 'bank', amount, 'business:bar', RES) end
+exports('SupplyPay', function(key, cid, amount)
+    local b = supplier() and bars[key]
+    local role = b and Biz.role(b, cid)
+    amount = Biz.int(amount, 1, 10000000)
+    if not role or not MANAGERS[role] or not amount or Biz.trouble[key] or b.safe < amount then return false end
+    b.safe = b.safe - amount
+    Biz.save(b)
+    supplyMoney(b, amount)
+    Biz.note(key, L('supplier'), 'order', amount)
+    return true
+end)
+-- false: nobody has the business any more.
+exports('SupplyBack', function(key, amount)
+    amount = Biz.int(amount, 1, 10000000)
+    if not supplier() or not amount then return nil end
+    local b = bars[key]
+    if not b then return false end
+    b.safe = b.safe + amount
+    Biz.save(b)
+    supplyMoney(b, -amount)
+    return true
+end)
+exports('SupplyArrive', function(key, _, units)
+    local b = supplier() and bars[key]
+    units = Biz.int(units, 1, 1000)
+    if not b or not units then return false end
+    b.stock = b.stock + units
+    Biz.save(b)
+    Biz.note(key, L('supplier'), 'arrived', units)
+    Biz.tell(b, 'order_arrived', 'success', Config.Businesses[key].label, units)
+    return true
+end)
+
 exports('GetOwner', function(key) return bars[key] and bars[key].owner or nil end)
 exports('GetRole', function(src, key) return bars[key] and Biz.role(bars[key], core:GetCitizenId(src)) or nil end)
 

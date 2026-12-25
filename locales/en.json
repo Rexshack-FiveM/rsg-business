@@ -110,6 +110,7 @@
   "log_withdraw": "Taken out of the safe",
   "log_order": "Supplies ordered",
   "log_arrived": "Delivery arrived",
+  "supplier": "Import and export company",
   "log_upgrade": "Upgrade bought",
   "log_run": "Supply run",
   "log_robbery_won": "Thief caught",

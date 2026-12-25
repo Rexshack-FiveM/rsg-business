@@ -110,6 +110,7 @@
   "log_withdraw": "Wyjęto z sejfu",
   "log_order": "Zamówiono towar",
   "log_arrived": "Dostawa dotarła",
+  "supplier": "Firma importowo-eksportowa",
   "log_upgrade": "Kupiono ulepszenie",
   "log_run": "Kurs po zaopatrzenie",
   "log_robbery_won": "Złodziej złapany",

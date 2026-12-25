@@ -56,6 +56,9 @@ Logged: bought, sold and released (`Config.LogOwner`), money taken out (`Config.
 ## Reputation
 A supply run gives 3 points, 1 extra for a careful drive, and stopping a robbery or attack gives 2. The points go to the business track of rsg-reputation. Change it with `Config.Reputation`.
 
+## 1.5.0: import and export company
+Owners and managers can order stock from the player owned import and export company (rsg-importexport) with their phone, paid from the safe of the business. New server exports for that resource only: `SupplyInfo`, `SupplyPay`, `SupplyBack` and `SupplyArrive`. What is paid counts as `business:bar` in the ledger, like money taken out of the safe.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

@@ -110,6 +110,7 @@
   "log_withdraw": "Retiré du coffre",
   "log_order": "Marchandise commandée",
   "log_arrived": "Livraison reçue",
+  "supplier": "Société d'import-export",
   "log_upgrade": "Amélioration achetée",
   "log_run": "Ravitaillement",
   "log_robbery_won": "Voleur attrapé",

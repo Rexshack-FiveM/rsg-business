@@ -110,6 +110,7 @@
   "log_withdraw": "Scos din seif",
   "log_order": "Provizii comandate",
   "log_arrived": "Livrare sosită",
+  "supplier": "Firmă de import-export",
   "log_upgrade": "Îmbunătățire cumpărată",
   "log_run": "Cursă de aprovizionare",
   "log_robbery_won": "Hoț prins",

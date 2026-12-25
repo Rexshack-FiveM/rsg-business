@@ -110,6 +110,7 @@
   "log_withdraw": "Uit de kluis gehaald",
   "log_order": "Voorraad besteld",
   "log_arrived": "Levering aangekomen",
+  "supplier": "Import- en exportbedrijf",
   "log_upgrade": "Verbetering gekocht",
   "log_run": "Bevoorradingsrit",
   "log_robbery_won": "Dief gepakt",

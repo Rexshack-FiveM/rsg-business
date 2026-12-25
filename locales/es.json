@@ -110,6 +110,7 @@
   "log_withdraw": "Sacado de la caja fuerte",
   "log_order": "Suministros pedidos",
   "log_arrived": "Pedido recibido",
+  "supplier": "Empresa de importación y exportación",
   "log_upgrade": "Mejora comprada",
   "log_run": "Viaje de suministros",
   "log_robbery_won": "Ladrón atrapado",
