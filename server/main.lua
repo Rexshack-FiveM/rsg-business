@@ -213,7 +213,7 @@ action('buy', ANY, function(src, _, key, b, d)
         { key, cid, Biz.name(d), price, T.StartStock, T.PopularityStart })
     buying[key], buying[cid] = nil, nil
     if not ok or n ~= 1 then
-        core:AddMoney(src, 'bank', price, 'refund:business')
+        core:PayCharacter(cid, 'bank', price, 'refund:business')
         return fail('err_generic')
     end
     bars[key] = { key = key, owner = cid, owner_name = Biz.name(d), price = price, stock = T.StartStock, safe = 0, popularity = T.PopularityStart + 0.0, wage = 0,
@@ -257,8 +257,8 @@ action('sell', OWNER, function(src, _, key, b)
         b.safe = b.safe + safe
         return fail('err_generic')
     end
-    if back > 0 then core:AddMoney(src, 'bank', back, 'refund:business') end
-    if safe > 0 then core:AddMoney(src, 'bank', safe, 'business:bar') end
+    if back > 0 then core:PayCharacter(b.owner, 'bank', back, 'refund:business') end
+    if safe > 0 then core:PayCharacter(b.owner, 'bank', safe, 'business:bar') end
     Biz.log(Config.LogOwner, 'sold', src, 'Business sold', 'alert', key, { { name = 'Returned', value = '$' .. back }, { name = 'Safe', value = '$' .. safe } })
     return Biz.view(src, key, L('sold', back + safe))
 end)

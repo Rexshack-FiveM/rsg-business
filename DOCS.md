@@ -135,5 +135,8 @@ Server exports for rsg-admin: `GetTaken()` lists what has an owner, `TakeBack(ke
 ## 1.5.0: import and export company
 Owners and managers can order stock from the player owned import and export company (rsg-importexport) with their phone, paid from the safe of the business. New server exports for that resource only: `SupplyInfo`, `SupplyPay`, `SupplyBack` and `SupplyArrive`. What is paid counts as `business:bar` in the ledger, like money taken out of the safe.
 
+## 1.5.1: fixes
+The money of a sale or a refund is no longer lost when the owner leaves the server at that moment. Needs rsg-core 2.24.0.
+
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store
