@@ -11,6 +11,7 @@ Config.CancelCommand = 'barcancel'            -- drops the supply run you are on
 Config.ReleaseCommand = 'businessrelease'     -- staff: /businessrelease <business>, puts it up for sale again without paying the owner
 Config.Ace = 'rsg.admin'
 Config.Blip = { sprite = 93, scale = 0.8, mine = 5, forSale = 3, other = 0 } -- false for none
+Config.BlipOwner = '%s (%s)' -- name on the map once it has an owner: the business, then the owner. false leaves the owner out
 Config.SaleSign = 'prop_forsale_dyn_01'       -- stands at a business without an owner (false for none)
 
 -- Trading. Every Minutes minutes a business with stock sells one unit and the money goes into the safe.

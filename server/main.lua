@@ -108,7 +108,7 @@ local function mapFor(src)
     local cid, out = core:GetCitizenId(src), {}
     for key, def in pairs(Config.Businesses) do
         local b = bars[key]
-        out[key] = { drink = def.drinks and Biz.drinkPrice() or nil, owned = b ~= nil, role = b and Biz.role(b, cid) or nil, band = b and Biz.bandLeft(b) > 0 and Biz.bandLeft(b) or nil }
+        out[key] = { drink = def.drinks and Biz.drinkPrice() or nil, owned = b ~= nil, owner = b and b.owner_name or nil, role = b and Biz.role(b, cid) or nil, band = b and Biz.bandLeft(b) > 0 and Biz.bandLeft(b) or nil }
     end
     return out
 end

@@ -79,6 +79,10 @@ end)
 ---------------------------------------------------------------- map icons and targets
 function Client.useTarget() return Config.UseTarget and GetResourceState('rsg-target') == 'started' end
 
+-- The name on the map of a business with an owner.
+local function named(label, owner)
+    return Config.BlipOwner and owner and Config.BlipOwner:format(label, (owner:gsub('~', ''))) or label
+end
 local function drawBlips()
     for _, b in ipairs(blips) do if DoesBlipExist(b) then RemoveBlip(b) end end
     blips = {}
@@ -90,7 +94,7 @@ local function drawBlips()
         SetBlipScale(b, Config.Blip.scale)
         SetBlipColour(b, m.role and Config.Blip.mine or m.owned and Config.Blip.other or Config.Blip.forSale)
         SetBlipAsShortRange(b, true)
-        Client.nameBlip(b, m.owned and def.label or L('blip_sale', def.label))
+        Client.nameBlip(b, m.owned and named(def.label, m.owner) or L('blip_sale', def.label))
         blips[#blips + 1] = b
     end
 end
